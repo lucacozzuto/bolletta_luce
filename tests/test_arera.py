@@ -40,7 +40,7 @@ _XML_TEST = b"""<?xml version="1.0" encoding="UTF-8"?>
     </CaratteristicheOfferta>
     <TipoPrezzo><TIPOLOGIA_FASCE>01</TIPOLOGIA_FASCE></TipoPrezzo>
     <ComponenteImpresa>
-      <NOME>PCV</NOME><TIPOLOGIA>01</TIPOLOGIA><MACROAREA>01</MACROAREA>
+      <NOME>PCV</NOME><TIPOLOGIA>02</TIPOLOGIA><MACROAREA>01</MACROAREA>
       <IntervalloPrezzi><PREZZO>72.0</PREZZO><UNITA_MISURA>01</UNITA_MISURA></IntervalloPrezzi>
     </ComponenteImpresa>
     <ComponenteImpresa>

@@ -264,8 +264,9 @@ def analizza_xml_offerte_arera(
         for comp in off:
             if _nome_tag(comp.tag) != "ComponenteImpresa":
                 continue
-            # Solo componenti obbligatorie (TIPOLOGIA='01'); ignora servizi opzionali ('02')
-            if _figlio_testo(comp, "TIPOLOGIA") != "01":
+            # Sia TIPOLOGIA='01' (standard) che '02' (specifica venditore) sono componenti obbligatorie
+            tip_comp = _figlio_testo(comp, "TIPOLOGIA")
+            if tip_comp not in ("01", "02", None):
                 continue
             for iv in comp:
                 if _nome_tag(iv.tag) != "IntervalloPrezzi":
