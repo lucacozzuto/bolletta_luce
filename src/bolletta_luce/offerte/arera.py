@@ -333,30 +333,64 @@ def analizza_xml_offerte_arera(
             spread = round(sum(prezzi_energia.values()) / len(prezzi_energia), 6)
             p_f1 = p_f2 = p_f3 = 0.0
 
-        # Sconti espliciti (es. bonus SDD / bolletta elettronica)
+        # Sconti espliciti non vincolati a bundle esterni (solo CONDIZIONE_APPLICAZIONE 00/01/02/03)
         sconti: list[ScontoOfferta] = []
         for sc in off:
             if _nome_tag(sc.tag) != "Sconto":
                 continue
+            cond_cod = _trova_testo(sc, "CONDIZIONE_APPLICAZIONE") or "00"
+            if cond_cod not in ("00", "01", "02", "03"):
+                # Esclude sconti condizionati a Fibra / Gas Dual / convenzioni speciali (cod. 99/04)
+                continue
             nome_sc = _figlio_testo(sc, "NOME") or "Sconto"
+            desc_sc = (_figlio_testo(sc, "DESCRIZIONE") or "").lower()
+            validita_sc = _figlio_testo(sc, "VALIDITA") or "01"
+            dur_sc_s = _trova_testo(sc, "DURATA")
+            mesi_sc: int | None = (
+                int(dur_sc_s) if dur_sc_s and dur_sc_s.isdigit() and int(dur_sc_s) > 0 else None
+            )
+            if mesi_sc is None and (
+                validita_sc == "02" or "primo anno" in desc_sc or "primi 12 mesi" in desc_sc
+            ):
+                mesi_sc = 12
+            solo_a1 = mesi_sc is not None and mesi_sc <= 12
+
             for ps in sc:
                 if _nome_tag(ps.tag) != "PrezziSconto":
                     continue
                 um_sc = _figlio_testo(ps, "UNITA_MISURA")
                 pr_sc = _figlio_testo(ps, "PREZZO")
+                cap_s = _figlio_testo(ps, "VALIDO_FINO")
+                cap_kwh = (
+                    float(cap_s.replace(",", "."))
+                    if cap_s and cap_s.replace(",", ".").replace(".", "", 1).isdigit()
+                    else None
+                )
                 if not pr_sc:
                     continue
                 try:
                     val_sc = abs(float(pr_sc.replace(",", ".")))
                 except ValueError:
                     continue
-                if um_sc == "01" and 0 < val_sc <= 300:
+                if um_sc in ("01", "05") and 0 < val_sc <= 300:
+                    # 05 = bonus una tantum (applicato solo Anno 1 senza frazionamento mensile)
                     sconti.append(
-                        ScontoOfferta(nome=nome_sc, importo_annuo_eur=val_sc, solo_anno_1=True)
+                        ScontoOfferta(
+                            nome=nome_sc,
+                            importo_annuo_eur=val_sc,
+                            mesi_durata=12 if um_sc == "05" else mesi_sc,
+                            solo_anno_1=True if um_sc == "05" else solo_a1,
+                        )
                     )
                 elif um_sc == "03" and 0 < val_sc <= 0.15:
                     sconti.append(
-                        ScontoOfferta(nome=nome_sc, sconto_kwh_eur=val_sc, solo_anno_1=True)
+                        ScontoOfferta(
+                            nome=nome_sc,
+                            sconto_kwh_eur=val_sc,
+                            mesi_durata=mesi_sc or 12,
+                            cap_kwh_annui=cap_kwh,
+                            solo_anno_1=solo_a1,
+                        )
                     )
 
         # Rilevazione penale di recesso anticipato / vincolo contrattuale

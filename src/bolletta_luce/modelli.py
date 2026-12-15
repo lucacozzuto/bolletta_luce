@@ -92,6 +92,12 @@ class ScontoOfferta(BaseModel):
     nome: str = "Sconto commerciale"
     importo_annuo_eur: float = Field(default=0.0, ge=0.0)
     sconto_kwh_eur: float = Field(default=0.0, ge=0.0)
+    mesi_durata: int | None = Field(
+        default=12,
+        ge=1,
+        description="Numero di mesi di validità dello sconto (None = tutta la durata).",
+    )
+    cap_kwh_annui: float | None = Field(default=None, ge=0.0)
     solo_anno_1: bool = True
 
 

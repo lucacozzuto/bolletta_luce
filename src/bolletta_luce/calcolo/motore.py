@@ -71,12 +71,25 @@ def calcola_anno_offerta(
             par.asos_non_residente_kwh + par.arim_non_residente_kwh
         )
 
-    # Sconti attivi nell'anno considerato
+    # Sconti attivi nell'anno considerato (rispettando mesi_durata e cap_kwh_annui)
     sconti_tot = 0.0
     for sc in offerta.sconti:
-        if sc.solo_anno_1 and numero_anno > 1:
-            continue
-        sconti_tot += sc.importo_annuo_eur + (kwh_tot * sc.sconto_kwh_eur)
+        if sc.mesi_durata is not None:
+            inizio_m = (numero_anno - 1) * 12
+            fine_m = numero_anno * 12
+            mesi_attivi = max(0, min(sc.mesi_durata, fine_m) - inizio_m)
+            if mesi_attivi <= 0:
+                continue
+            frazione = mesi_attivi / 12.0
+        else:
+            if sc.solo_anno_1 and numero_anno > 1:
+                continue
+            frazione = 1.0
+
+        kwh_scontati = kwh_tot * frazione
+        if sc.cap_kwh_annui is not None:
+            kwh_scontati = min(kwh_scontati, sc.cap_kwh_annui)
+        sconti_tot += (sc.importo_annuo_eur * frazione) + (kwh_scontati * sc.sconto_kwh_eur)
 
     # Accisa erariale domestica:
     # - Residente con potenza <= 3 kW: esente fino a 1.800 kWh/anno (150 kWh/mese);
