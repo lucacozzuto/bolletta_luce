@@ -1,0 +1,14 @@
+# Bolletta di esempio sintetica (dati fittizi per test)
+fornitore: "Fornitore Esempio S.p.A."
+nome_offerta: "Luce Fissa 12M Esempio"
+pod: "IT001E00000001"
+residente: true
+potenza_kw: 3.0
+consumo_bolletta_kwh: 155.0
+consumo_annuo_kwh: 1900.0
+prezzo_energia_f1_kwh: 0.115
+prezzo_energia_f2_kwh: 0.115
+prezzo_energia_f3_kwh: 0.115
+pcv_annuo_eur: 72.0
+totale_bolletta_eur: 46.20
+scadenza_offerta: "15/01/2027"

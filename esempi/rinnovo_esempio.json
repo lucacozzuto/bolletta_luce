@@ -1,0 +1,27 @@
+{
+  "offerta_rinnovo": {
+    "id": "rinnovo_indicizzato",
+    "fornitore": "Fornitore Esempio S.p.A.",
+    "nome": "Passaggio automatico indicizzata PUN",
+    "tipo": "indicizzato_pun",
+    "fasce": "monoraria",
+    "pcv_mese_eur": 6.0,
+    "spread_pun_kwh": 0.0088,
+    "condizioni_testo": "Passaggio automatico a tariffa indicizzata PUN + 0,0088 €/kWh alla scadenza dell'offerta fissa."
+  },
+  "offerte_personalizzate": [
+    {
+      "id": "esempio_fissa_24m_vincolo",
+      "fornitore": "Fornitore Esempio S.p.A.",
+      "nome": "Fissa 24M con recesso 90 €",
+      "tipo": "fisso",
+      "fasce": "monoraria",
+      "pcv_mese_eur": 6.0,
+      "prezzo_f1_kwh": 0.1628,
+      "durata_mesi": 24,
+      "penale_recesso_eur": 90.0,
+      "condizioni_testo": "Prezzo fisso bloccato 24 mesi, penale recesso anticipato 90 €."
+    }
+  ],
+  "note_utente": "Utenza domestica residente 3 kW, consumi ~1.900 kWh/anno. Preferisco evitare penali di recesso se non nettamente convenienti."
+}
